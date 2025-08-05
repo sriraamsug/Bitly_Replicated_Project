@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - URL Shortener{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h2><i class="fas fa-chart-line"></i> URL Analytics</h2>
+        <p>Track performance of your shortened URLs</p>
+    </div>
+
+    {% if urls %}
+        <div class="url-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Short URL</th>
+                        <th>Original URL</th>
+                        <th>Clicks</th>
+                        <th>Created</th>
+                        <th>Password Protected</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for url in urls %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <a href="{{ request.host_url }}s/{{ url.short_code }}" target="_blank">
+                                {{ request.host_url }}s/{{ url.short_code }}
+                            </a>
+                        </td>
+                        <td>{{ url.original_url[:40] }}{% if url.original_url|length > 40 %}...{% endif %}</td>
+                        <td>{{ url.clicks }}</td>
+                        <td>{{ url.created_at }}</td>
+                        <td>{{ 'Yes' if url.password else 'No' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>You haven’t created any links yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

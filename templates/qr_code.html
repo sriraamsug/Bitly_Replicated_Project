@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}QR Code - URL Shortener{% endblock %}
+{% block content %}
+<div class="qr-container">
+    <div class="qr-card">
+        <div class="qr-header">
+            <h2>QR Code for {{ short_code }}</h2>
+        </div>
+        <div class="qr-code-display">
+            <img src="{{ qr_code }}" alt="QR Code">
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

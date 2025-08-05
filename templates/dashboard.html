@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - URL Shortener{% endblock %}
+{% block content %}
+<h2>Welcome, {{ username }}</h2>
+<form method="POST" class="mb-20">
+    <input type="url" name="long_url" placeholder="Enter long URL" required>
+    <input type="text" name="custom_code" placeholder="Custom short code (optional)">
+    <input type="text" name="password" placeholder="Password (optional)">
+    <div class="expiration-field">
+        <label for="expiration">Expiration Date/Time (optional):</label>
+        <input type="datetime-local" id="expiration" name="expiration" placeholder="Expiration date and time">
+    </div>
+    <button class="btn btn-primary" type="submit">Shorten</button>
+</form>
+{% if urls %}
+<h3>Your Shortened URLs</h3>
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th>Short URL</th>
+            <th>Original URL</th>
+            <th>Expiration</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for url in urls %}
+        <tr>
+<td class="short-url-cell">
+    <a href="{{ request.host_url }}s/{{ url[3] }}" target="_blank" class="short-url-link">
+        {{ url[3] }}
+    </a>
+</td>
+<td title="{{ url[2] }}" class="original-url-cell">
+    <div class="original-url-text copy-tooltip" tabindex="0" role="button" aria-label="Copy URL" data-copy-text="{{ url[2] }}">
+        {% set max_length = 40 %}
+        {% if url[2]|length > max_length %}
+            {{ url[2][:max_length] }}...
+        {% else %}
+            {{ url[2] }}
+        {% endif %}
+    </div>
+</td>
+            <td>
+                {% if url[6] %}
+                    {% if url[6] < current_time %}
+                        Expired
+                    {% else %}
+                        {{ url[6] }}
+                    {% endif %}
+                {% else %}
+                    Never
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('delete_url', code=url[3]) }}" class="btn btn-secondary btn-sm">Delete</a>
+                <a href="{{ url_for('qr_code', code=url[3]) }}" class="btn btn-secondary btn-sm">QR</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p>No URLs yet. Shorten one above!</p>
+{% endif %}
+<!-- Removed pagination controls for vertical scrolling -->
+<!--
+<div class="mt-20">
+    {% if page > 1 %}
+        <a href="{{ url_for('dashboard', page=page-1) }}" class="btn btn-secondary">Previous</a>
+    {% endif %}
+    {% if page < total_pages %}
+        <a href="{{ url_for('dashboard', page=page+1) }}" class="btn btn-secondary">Next</a>
+    {% endif %}
+</div>
+-->
+<a href="{{ url_for('activity_log') }}" class="btn btn-secondary mt-20">View Activity Log</a>
+<a href="{{ url_for('logout') }}" class="btn btn-secondary mt-20">Logout</a>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const copyTooltipElements = document.querySelectorAll('.copy-tooltip');
+
+    copyTooltipElements.forEach(function(elem) {
+        elem.style.position = 'relative';
+        elem.style.cursor = 'pointer';
+
+        // Create tooltip element
+        const tooltip = document.createElement('span');
+        tooltip.textContent = 'Copy URL';
+        tooltip.style.position = 'absolute';
+        tooltip.style.bottom = '100%';
+        tooltip.style.left = '50%';
+        tooltip.style.transform = 'translateX(-50%)';
+        tooltip.style.backgroundColor = '#333';
+        tooltip.style.color = '#fff';
+        tooltip.style.padding = '3px 6px';
+        tooltip.style.borderRadius = '4px';
+        tooltip.style.fontSize = '12px';
+        tooltip.style.whiteSpace = 'nowrap';
+        tooltip.style.opacity = '0';
+        tooltip.style.pointerEvents = 'none';
+        tooltip.style.transition = 'opacity 0.3s';
+        tooltip.style.zIndex = '10';
+
+        elem.appendChild(tooltip);
+
+        elem.addEventListener('mouseenter', function() {
+            tooltip.style.opacity = '1';
+        });
+
+        elem.addEventListener('mouseleave', function() {
+            tooltip.style.opacity = '0';
+        });
+
+        elem.addEventListener('click', function() {
+            const textToCopy = elem.getAttribute('data-copy-text');
+            if (textToCopy) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    // Optionally, you can show a temporary confirmation here
+                    // For now, do nothing as per user request
+                }).catch(() => {
+                    // Handle copy failure silently or notify user if needed
+                });
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}
